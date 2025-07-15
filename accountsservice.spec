@@ -140,20 +140,20 @@ Dokumentacja API accountsservice.
 %endif
 
 %build
-%meson build \
+%meson \
 	-Dadmin_group=wheel \
 	-Ddocbook=true \
 	%{?with_elogind:-Delogind=true} \
 	-Dgtk_doc=true \
 	-Dsystemdsystemunitdir=%{systemdunitdir}
 
-%ninja_build -C build
+%meson_build
 
 %install
 rm -rf $RPM_BUILD_ROOT
 install -d $RPM_BUILD_ROOT%{_datadir}/accountsservice/interfaces
 
-%ninja_install -C build
+%meson_install
 
 %{__rm} $RPM_BUILD_ROOT%{_docdir}/accountsservice/spec/AccountsService.html
 
