@@ -16,7 +16,7 @@ License:	GPL v3+
 Group:		Applications/System
 Source0:	https://www.freedesktop.org/software/accountsservice/%{name}-%{version}.tar.xz
 # Source0-md5:	03dccfe1b306b7ca19743e86d118e64d
-URL:		https://cgit.freedesktop.org/accountsservice/
+URL:		https://gitlab.freedesktop.org/accountsservice/accountsservice
 BuildRequires:	dbus-devel >= 1.9.18
 BuildRequires:	docbook-dtd412-xml
 %{?with_elogind:BuildRequires:	elogind-devel >= 229.4}
