@@ -2,6 +2,7 @@
 # Conditional build:
 %bcond_with	elogind		# elogind support (instead of systemd)
 %bcond_without	systemd		# systemd support
+%bcond_with	systemd_homed	# systemd homed integration
 %bcond_without	static_libs	# static library
 
 %if %{with elogind}
@@ -10,24 +11,26 @@
 Summary:	D-Bus interface for user accounts management
 Summary(pl.UTF-8):	Interfejs D-Bus do zarządzania kontami użytkowników
 Name:		accountsservice
-Version:	23.13.9
+Version:	26.13.3
 Release:	1
 License:	GPL v3+
 Group:		Applications/System
-Source0:	https://www.freedesktop.org/software/accountsservice/%{name}-%{version}.tar.xz
-# Source0-md5:	03dccfe1b306b7ca19743e86d118e64d
+#Source0Download: https://gitlab.freedesktop.org/accountsservice/accountsservice/-/releases
+Source0:	https://gitlab.freedesktop.org/-/project/838/uploads/fbd268e2b5f5bab08b61fade596ef2db/%{name}-%{version}.tar.xz
+# Source0-md5:	def4ed087deffae72009b95d5dcf75e1
 URL:		https://gitlab.freedesktop.org/accountsservice/accountsservice
 BuildRequires:	dbus-devel >= 1.9.18
 BuildRequires:	docbook-dtd412-xml
 %{?with_elogind:BuildRequires:	elogind-devel >= 229.4}
 BuildRequires:	gettext-tools
-BuildRequires:	glib2-devel >= 1:2.63.5
+BuildRequires:	glib2-devel >= 1:2.70
 BuildRequires:	gobject-introspection-devel >= 0.10.0
 BuildRequires:	gtk-doc >= 1.15
+BuildRequires:	json-c-devel >= 0.15
 BuildRequires:	libxcrypt-devel >= 4
 BuildRequires:	libxslt-progs
-BuildRequires:	meson >= 0.50.0
-BuildRequires:	ninja
+BuildRequires:	meson >= 0.63.0
+BuildRequires:	ninja >= 1.5
 BuildRequires:	pkgconfig
 BuildRequires:	polkit-devel >= 0.102
 BuildRequires:	rpm-build >= 4.6
@@ -41,6 +44,7 @@ BuildRequires:	xz
 Requires(post,preun,postun):	systemd-units >= 1:186
 Requires:	%{name}-libs = %{version}-%{release}
 Requires:	dbus >= 1.9.18
+Requires:	json-c >= 0.15
 Requires:	polkit >= 0.102
 Requires:	systemd-units >= 0.38
 Suggests:	ConsoleKit
@@ -65,7 +69,7 @@ Projekt AccountsService dostarcza:
 Summary:	Shared accountsservice library
 Summary(pl.UTF-8):	Biblioteka współdzielona accountsservice
 Group:		Libraries
-Requires:	glib2 >= 1:2.63.5
+Requires:	glib2 >= 1:2.70
 Requires:	libxcrypt >= 4
 Requires:	systemd-libs >= 1:186
 Conflicts:	accountsservice < 0.6.39
@@ -81,7 +85,10 @@ Summary:	Development files for accountsservice
 Summary(pl.UTF-8):	Pliki programistyczne biblioteki accountsservice
 Group:		Development/Libraries
 Requires:	%{name}-libs = %{version}-%{release}
-Requires:	glib2-devel >= 1:2.63.5
+Requires:	glib2-devel >= 1:2.70
+Requires:	libxcrypt-devel >= 4
+Requires:	polkit-devel >= 0.102
+%{?with_systemd:Requires:	systemd-devel >= 1:209}
 
 %description devel
 Development files for accountsservice (headers, GObject API, D-Bus
@@ -142,6 +149,7 @@ Dokumentacja API accountsservice.
 %build
 %meson \
 	-Dadmin_group=wheel \
+	%{?with_systemd_homed:-Dcreate_homed=true} \
 	-Ddocbook=true \
 	%{?with_elogind:-Delogind=true} \
 	-Dgtk_doc=true \
@@ -194,13 +202,13 @@ rm -rf $RPM_BUILD_ROOT
 
 %files libs
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libaccountsservice.so.*.*.*
-%attr(755,root,root) %ghost %{_libdir}/libaccountsservice.so.0
+%{_libdir}/libaccountsservice.so.*.*.*
+%ghost %{_libdir}/libaccountsservice.so.1
 %{_libdir}/girepository-1.0/AccountsService-1.0.typelib
 
 %files devel
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libaccountsservice.so
+%{_libdir}/libaccountsservice.so
 %{_includedir}/accountsservice-1.0
 %{_pkgconfigdir}/accountsservice.pc
 %{_datadir}/dbus-1/interfaces/org.freedesktop.Accounts.User.xml
