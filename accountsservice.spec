@@ -11,13 +11,13 @@
 Summary:	D-Bus interface for user accounts management
 Summary(pl.UTF-8):	Interfejs D-Bus do zarządzania kontami użytkowników
 Name:		accountsservice
-Version:	26.13.3
+Version:	26.27.3
 Release:	1
 License:	GPL v3+
 Group:		Applications/System
 #Source0Download: https://gitlab.freedesktop.org/accountsservice/accountsservice/-/releases
-Source0:	https://gitlab.freedesktop.org/-/project/838/uploads/fbd268e2b5f5bab08b61fade596ef2db/%{name}-%{version}.tar.xz
-# Source0-md5:	def4ed087deffae72009b95d5dcf75e1
+Source0:	https://gitlab.freedesktop.org/accountsservice/accountsservice/-/archive/%{version}/%{name}-%{version}.tar.bz2
+# Source0-md5:	61f56055b9d4564ad29bab799222e386
 URL:		https://gitlab.freedesktop.org/accountsservice/accountsservice
 BuildRequires:	dbus-devel >= 1.9.18
 BuildRequires:	docbook-dtd412-xml
@@ -37,14 +37,12 @@ BuildRequires:	rpm-build >= 4.6
 BuildRequires:	rpmbuild(macros) >= 2.042
 BuildRequires:	sed >= 4.0
 %{?with_systemd:BuildRequires:	systemd-devel >= 1:209}
-BuildRequires:	tar >= 1:1.22
 BuildRequires:	vala
 BuildRequires:	xmlto
-BuildRequires:	xz
 Requires(post,preun,postun):	systemd-units >= 1:186
-Requires:	%{name}-libs = %{version}-%{release}
+Requires:	%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:	dbus >= 1.9.18
-Requires:	json-c >= 0.15
+Requires:	json-c%{?_isa} >= 0.15
 Requires:	polkit >= 0.102
 Requires:	systemd-units >= 0.38
 Suggests:	ConsoleKit
@@ -69,9 +67,9 @@ Projekt AccountsService dostarcza:
 Summary:	Shared accountsservice library
 Summary(pl.UTF-8):	Biblioteka współdzielona accountsservice
 Group:		Libraries
-Requires:	glib2 >= 1:2.70
-Requires:	libxcrypt >= 4
-Requires:	systemd-libs >= 1:186
+Requires:	glib2%{?_isa} >= 1:2.70
+Requires:	libxcrypt%{?_isa} >= 4
+Requires:	systemd-libs%{?_isa} >= 1:186
 Conflicts:	accountsservice < 0.6.39
 
 %description libs
@@ -84,11 +82,11 @@ Biblioteka współdzielona accountsservice.
 Summary:	Development files for accountsservice
 Summary(pl.UTF-8):	Pliki programistyczne biblioteki accountsservice
 Group:		Development/Libraries
-Requires:	%{name}-libs = %{version}-%{release}
-Requires:	glib2-devel >= 1:2.70
-Requires:	libxcrypt-devel >= 4
-Requires:	polkit-devel >= 0.102
-%{?with_systemd:Requires:	systemd-devel >= 1:209}
+Requires:	%{name}-libs%{?_isa} = %{version}-%{release}
+Requires:	glib2-devel%{?_isa} >= 1:2.70
+Requires:	libxcrypt-devel%{?_isa} >= 4
+Requires:	polkit-devel%{?_isa} >= 0.102
+%{?with_systemd:Requires:	systemd-devel%{?_isa} >= 1:209}
 
 %description devel
 Development files for accountsservice (headers, GObject API, D-Bus
@@ -102,7 +100,7 @@ API GObject, opis interfejsu D-Bus).
 Summary:	accountsservice static library
 Summary(pl.UTF-8):	Statyczna biblioteka accountsservice
 Group:		Development/Libraries
-Requires:	%{name}-devel = %{version}-%{release}
+Requires:	%{name}-devel%{?_isa} = %{version}-%{release}
 
 %description static
 accountsservice static library.
@@ -116,6 +114,7 @@ Summary(pl.UTF-8):	API accountsservice dla języka Vala
 Group:		Development/Libraries
 Requires:	%{name}-devel = %{version}-%{release}
 Requires:	vala
+BuildArch:	noarch
 
 %description -n vala-accountsservice
 accountsservice API for Vala language.
